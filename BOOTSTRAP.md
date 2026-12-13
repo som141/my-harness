@@ -7,10 +7,11 @@
 
 ## Step 0. 필수 기준 문서 로드
 
-실행 전 반드시 이 저장소의 핵심 규칙 3편을 먼저 읽습니다.
+실행 전 반드시 이 저장소의 핵심 규칙 4편을 먼저 읽습니다.
 1. [docs/ORCA_PSTACK_ORCHESTRATION.md](./docs/ORCA_PSTACK_ORCHESTRATION.md) — 3-Tier 계층, Stage 0~6 흐름, `pstack` 충돌 방지 규칙
 2. [docs/HARNESS_LOOP_AND_FAILURES.md](./docs/HARNESS_LOOP_AND_FAILURES.md) — 상태 머신, 실패 분류(F1~F8), 2회 실패 `attack-the-premise`, 3회 서킷 브레이커, 에스컬레이션·복구 프로토콜
 3. [docs/MODEL_ROUTING.md](./docs/MODEL_ROUTING.md) — Claude / GPT·Codex / Gemini 모델 및 `--effort` 배치표, 교차 벤더 페어링
+4. [docs/SKILL_STACK.md](./docs/SKILL_STACK.md) — 분야별 인기 스킬 카탈로그 및 4대 추천 프리셋 (`core`, `fullstack`, `backend-msa`, `media`)
 
 Orca CLI 환경이라면 `orca skills get orchestration`도 1회 확인해 현재 설치된 Orca 바이너리의 정확한 플래그를 맞춥니다.
 
@@ -35,10 +36,13 @@ Orca CLI 환경이라면 `orca skills get orchestration`도 1회 확인해 현�
 
 ## Step 2. 로컬 도구 & `pstack` 환경 점검
 
-1. **pstack 설치 확인**: `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/config/skills` 등에 `poteto-mode`, `interrogate`, `create-verification-skill` 등이 있는지 확인합니다.
-   - 미설치 시 사용자에게 1줄 안내 후 설치를 제안하거나 승인받아 설치:
-     - 공통: `npx skills add backnotprop/pstack`
-     - Antigravity 플러그인: `agy plugin install https://github.com/backnotprop/pstack`
+1. **pstack 및 분야별 스킬 프리셋 확인**: `~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/config/skills` 등에 `poteto-mode`, `interrogate`, `create-verification-skill` 등이 있는지 확인합니다.
+   - 미설치이거나 프로젝트 스택에 맞는 추가 프리셋이 필요하면 [docs/SKILL_STACK.md](./docs/SKILL_STACK.md) 기준으로 적합한 프리셋을 1줄 제안합니다:
+     - 기본 코어: `core` (`pstack` + 보안 + 문서/메타)
+     - 웹/앱 풀스택: `fullstack`
+     - 백엔드/MSA/PG: `backend-msa`
+     - 이미지·동영상·슬라이드 제작: `media` (`baoyu-skills` + `remotion-dev/skills` + `anthropics/skills` 캔버스/PPTX/GIF)
+   - 설치 스크립트: Windows `.\scripts\install-skills.ps1 -Preset core,<stack> -DryRun`, Unix `./scripts/install-skills.sh --dry-run core <stack>` (또는 Antigravity 플러그인 `agy plugin install https://github.com/backnotprop/pstack`)
 2. **모델 설정 파일 확인**: `~/.claude/rules/pstack-models.md` 또는 `~/.agents/pstack-models.md` 존재 여부 확인. 없으면 `/setup-pstack` 실행을 안내하고, Orca 워커 배정은 [docs/MODEL_ROUTING.md](./docs/MODEL_ROUTING.md) 기준으로 구성합니다.
 3. **OS 및 셸 확인**: Windows(PowerShell)이면 `verify.ps1`, Linux/macOS/WSL이면 `verify.sh`를 기본 검증 게이트로 선택합니다 (크로스 플랫폼이면 둘 다 생성).
 

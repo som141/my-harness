@@ -28,7 +28,8 @@ my-harness/
 ├── docs/
 │   ├── ORCA_PSTACK_ORCHESTRATION.md   # 전체 아키텍처, 흐름 그림(ASCII/Mermaid), pstack 교통정리
 │   ├── HARNESS_LOOP_AND_FAILURES.md   # ⭐ 실행 루프 상태 머신, 실패 분류(F1~F8), 서킷 브레이커, 복구 정책
-│   └── MODEL_ROUTING.md               # 3사 모델 × 지능 수준(--effort) × 교차 검증 페어링 & pstack-models.md
+│   ├── MODEL_ROUTING.md               # 3사 모델 × 지능 수준(--effort) × 교차 검증 페어링 & pstack-models.md
+│   └── SKILL_STACK.md                 # ⭐ 분야별 인기 스킬 카탈로그 & 4대 프리셋(core/fullstack/backend-msa/media)
 ├── templates/                         # 대상 프로젝트에 복사·치환해서 꽂는 실행 템플릿
 │   ├── AGENTS.md.tmpl                 # 프로젝트 에이전트 헌법 (Orca + pstack 충돌 방지 내장)
 │   ├── PRD.md.tmpl                    # 기획·수락 기준(AC) 명세서
@@ -45,7 +46,9 @@ my-harness/
 │       ├── verify.ps1.tmpl            # Windows(PowerShell) 단일 통합 검증 게이트
 │       └── verify.sh.tmpl             # Linux/macOS/WSL 단일 통합 검증 게이트
 └── scripts/
-    └── check-harness-kit.ps1          # my-harness 킷 자체 무결성 검사 스크립트
+    ├── check-harness-kit.ps1          # my-harness 킷 자체 무결성 검사 스크립트
+    ├── install-skills.ps1             # 추천 스킬 프리셋 원클릭 설치 (Windows PowerShell)
+    └── install-skills.sh              # 추천 스킬 프리셋 원클릭 설치 (Linux/macOS/WSL)
 ```
 
 ---
@@ -75,3 +78,4 @@ my-harness/
 - 전체 오케스트레이션 아키텍처 & 그림: [docs/ORCA_PSTACK_ORCHESTRATION.md](./docs/ORCA_PSTACK_ORCHESTRATION.md)
 - 루프·실패 처리·서킷 브레이커·복구 설계: [docs/HARNESS_LOOP_AND_FAILURES.md](./docs/HARNESS_LOOP_AND_FAILURES.md)
 - 3사 모델 & 지능 수준 라우팅 가이드: [docs/MODEL_ROUTING.md](./docs/MODEL_ROUTING.md)
+- 분야별 인기 스킬 & 4대 프리셋 (`core` · `fullstack` · `backend-msa` · `media`): [docs/SKILL_STACK.md](./docs/SKILL_STACK.md)

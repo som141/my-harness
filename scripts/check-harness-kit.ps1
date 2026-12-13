@@ -16,6 +16,9 @@ $RequiredFiles = @(
     "docs\ORCA_PSTACK_ORCHESTRATION.md",
     "docs\HARNESS_LOOP_AND_FAILURES.md",
     "docs\MODEL_ROUTING.md",
+    "docs\SKILL_STACK.md",
+    "scripts\install-skills.ps1",
+    "scripts\install-skills.sh",
     "templates\AGENTS.md.tmpl",
     "templates\PRD.md.tmpl",
     "templates\ARCH.md.tmpl",
@@ -64,6 +67,7 @@ Write-Output "Checked $LinkCount relative links across $($MdFiles.Count) markdow
 Write-Output "`n=== [3/3] PowerShell Syntax Parse Check ==="
 $PsFiles = @(
     (Join-Path $RepoRoot "scripts\check-harness-kit.ps1"),
+    (Join-Path $RepoRoot "scripts\install-skills.ps1"),
     (Join-Path $RepoRoot "templates\scripts\verify.ps1.tmpl")
 )
 foreach ($ps in $PsFiles) {

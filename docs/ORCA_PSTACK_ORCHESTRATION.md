@@ -346,5 +346,6 @@ agy plugin install https://github.com/backnotprop/pstack
 - AI 즉시 실행 부트스트랩 지시서: [BOOTSTRAP.md](../BOOTSTRAP.md)
 - 실행 루프 · 실패 처리(F1~F8) · 서킷 브레이커: [HARNESS_LOOP_AND_FAILURES.md](./HARNESS_LOOP_AND_FAILURES.md)
 - 3사 모델 & 지능 수준 라우팅 가이드: [MODEL_ROUTING.md](./MODEL_ROUTING.md)
+- 분야별 인기 스킬 & 4대 프리셋 (`core` · `fullstack` · `backend-msa` · `media`): [SKILL_STACK.md](./SKILL_STACK.md)
 - 역할별 킥오프 프롬프트 킷: [01-planner.md](../templates/prompts/01-planner.md) · [02-architect.md](../templates/prompts/02-architect.md) · [03-coordinator.md](../templates/prompts/03-coordinator.md) · [04-worker-kickoff.md](../templates/prompts/04-worker-kickoff.md) · [05-verifier-kickoff.md](../templates/prompts/05-verifier-kickoff.md)
 
