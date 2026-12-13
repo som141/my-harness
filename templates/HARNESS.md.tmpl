@@ -1,0 +1,62 @@
+# HARNESS — {{PROJECT_NAME}} 검증 · 루프 · 게이트 규칙
+
+> 이 문서는 모든 워커와 검증 AI가 준수할 **완료 기준(DoD), 검증 명령어, 실패 처리 상수, pstack 적용 규칙**을 고정합니다.
+
+---
+
+## 1. 단일 검증 명령어 (Single Verification Gate)
+
+- **빠른 검증 (개발/단위 루프용)**: `{{VERIFY_FAST_CMD}}`
+- **전체 검증 (병합/마일스톤 게이트용)**: `{{VERIFY_FULL_CMD}}`
+- **프로젝트 전용 검증 스킬**: `{{VERIFY_SKILL_NAME}}` (`/create-verification-skill`로 생성)
+- **증거 로그 저장 경로**: `.harness/logs/` (git ignore 권장)
+
+### 모듈별 개별 검증 커맨드
+| 스코프 | 명령어 | Docker/외부 의존성 |
+| :--- | :--- | :---: |
+| `lint` | `{{LINT_CMD}}` | 없음 |
+| `typecheck` | `{{TYPECHECK_CMD}}` | 없음 |
+| `unit` | `{{UNIT_TEST_CMD}}` | 없음 |
+| `integration` | `{{INTEGRATION_TEST_CMD}}` | {{INT_DEPS}} |
+| `security-docs` | `{{SECURITY_DOC_CMD}}` | 없음 |
+
+---
+
+## 2. 완료 기준 (Definition of Done)
+
+태스크가 `PASS` 및 `main` 병합 자격을 얻으려면 아래 5가지를 모두 충족해야 합니다.
+1. `docs/ARCH.md` 파일 소유권 및 인터페이스 계약 준수 (계약 외 파일 수정 없음)
+2. 대상 스코프 `scripts/verify` 실행 결과 **EXIT 0** (실행 로그 증거 첨부)
+3. 변경된 동작을 검증하는 자동 테스트 추가/갱신 (`test-behavior-not-implementation`)
+4. `/no-comments` 및 `/unslop` 기준 충족 (불필요 주석·과잉 추상화·데드 코드 제거)
+5. **교차 벤더 최상위 모델 검증 워커**의 `/interrogate` 리포트 `VERDICT: PASS`
+
+---
+
+## 3. 오케스트레이션 & 실패 루프 상수
+
+| 항목 | 설정값 | 규칙 |
+| :--- | :---: | :--- |
+| `MAX_PARALLEL_WORKERS` | `3` (상한 `4`) | Wave당 동시 Child Worktree 워커 수 |
+| `MAX_TASK_RETRIES` | `3` | 1회: 기존 워커 `send` / 2회: `attack-the-premise` + Fresh 워커 + 모델 승격 / 3회: 서킷 브레이커 |
+| `MAX_CRASH_RETRIES` | `2` | `exited` 확인 시에만 Fresh 워커 재시작 (`lost`/`unverifiable` 시 중복 스폰 금지) |
+| `MAX_MERGE_FIX_RETRIES` | `2` | 병합 충돌·통합 회귀 전용 수정 시도 상한 |
+| `VERIFY_TIMEOUT_SEC` | `300` | 단일 검증 실행 타임아웃 |
+| `REQUIRE_CROSS_VENDOR_VERIFY` | `true` | 구현 벤더 ≠ 단위 검증 벤더 강제 |
+
+---
+
+## 4. 프로젝트별 pstack 적용 매핑
+
+- **사용 허용 (워커 내부)**: 태스크별 단일 플레이북(`feature`, `bug-fix`, `refactoring`, `perf-issue`, `visual-parity`), `/tdd`, `/no-comments`, `/unslop`, `/benchmark-checklist`, `/show-me-your-work`, `verify-*`
+- **사용 허용 (검증 워커)**: `/interrogate`, `/no-comments`, `/technical-writing`, `verify-*`
+- **사용 허용 (코디네이터/회고)**: `/ketchup`, `/correct`, `/no-prose`, `/maintain-verification-skill`, `/reflect`
+- **워커 내부 사용 금지**: `/swarm`, `autopilot-full`, `autopilot-stack`, `autonomous-run`, `worktree-cleanup`
+
+---
+
+## 5. 기존 베이스라인 이슈 (Brownfield 전용)
+
+> 기존 코드에 이미 깨져 있던 테스트/경고가 있다면 여기에 1줄로 기록합니다. 새 작업은 이 베이스라인보다 악화될 수 없습니다.
+
+- (없음)

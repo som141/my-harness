@@ -1,0 +1,49 @@
+# RUN_STATE — {{PROJECT_NAME}} 오케스트레이션 상태판
+
+> 코디네이터는 Wave 시작·워커 완료·FAIL 재시도·병합·Decision Gate마다 이 파일을 갱신합니다.
+> 세션 중단/재시작 시 이 파일과 `orca worktree ps`, `orca orchestration worker-list`를 읽어 즉시 이어갑니다.
+
+---
+
+## 1. 현재 실행 메타데이터
+
+- **Current Stage**: `TASK0_BOOTSTRAP` | `WAVE_DISPATCH` | `MILESTONE_E2E` | `EVOLVE`
+- **Active Milestone**: `M1`
+- **Orca Run ID**: `{{RUN_ID}}`
+- **Active Wave**: `Wave 0`
+- **Last Updated**: `{{TIMESTAMP}}`
+- **Contract Version**: `PRD v1.0` / `ARCH v1.0`
+
+---
+
+## 2. Task DAG 상태표
+
+| Task ID | Wave | 제목 | 소유 영역 | 구현 모델 (effort) | 검증 모델 (effort) | Worktree / Branch | 시도 횟수 | 상태 | 마지막 증거 / 비고 |
+| :--- | :---: | :--- | :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| `T-00` | W0 | 하네스·검증 구축 | `scripts/`, `docs/` | GPT/Codex (`High`) | Claude Sonnet (`High`) | `current` | 0/3 | `PENDING` | |
+| `T-01` | W1 | {{TASK_1}} | `area-a` | Claude Sonnet (`Med`) | GPT/Codex (`XHigh`) | `child-t01` | 0/3 | `PENDING` | |
+
+> 상태 코드: `PENDING` · `IN_PROGRESS` · `IN_VERIFY` · `RETRY_1` · `RETRY_2_PREMISE` · `PASS_READY` · `MERGED` · `BLOCKED`
+
+---
+
+## 3. 실패 & 복구 로그 (마일스톤 후 `/correct` 입력 자료)
+
+| 시각 | Task ID | 실패 코드 (F1~F8) | 근본 원인 요약 | 취한 조치 | 재발 방지 후보 (린트/테스트/타입) |
+| :--- | :---: | :---: | :--- | :--- | :--- |
+| — | — | — | — | — | — |
+
+---
+
+## 4. 의사결정 & 계약 변경 로그 (Decision Gate)
+
+| 시각 | 안건 | 결정 내용 | 승인자 | 반영 문서 |
+| :--- | :--- | :--- | :---: | :--- |
+| — | — | — | — | — |
+
+---
+
+## 5. 중단/재개 체크포인트 메모 (`pause-safely`)
+
+- **현재 진행 중이던 다음 액션**: {{NEXT_ACTION}}
+- **사용자 결정 대기 항목 (`/ketchup`)**: 없음

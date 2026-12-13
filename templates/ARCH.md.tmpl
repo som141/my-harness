@@ -1,0 +1,67 @@
+# ARCH — {{PROJECT_NAME}} 아키텍처 & 계약서
+
+> **상태**: DRAFT | FROZEN (v{{VERSION}})
+> **설계**: Claude Opus (`XHigh`) · **레드팀 리뷰**: GPT/Codex (`XHigh`) + Gemini (`XHigh`)
+> **규칙**: `FROZEN` 이후 워커는 이 계약서를 임의로 변경할 수 없습니다. 변경이 필요하면 `orca orchestration ask`로 코디네이터 승인을 받습니다.
+
+---
+
+## 1. 시스템 구성 및 기술 스택
+
+- **런타임 / 언어**: {{STACK}}
+- **데이터 저장소 / 메시징**: {{DATA_INFRA}}
+- **실행 경계 요약**:
+
+```text
+{{ARCHITECTURE_DIAGRAM}}
+```
+
+---
+
+## 2. 파일 소유권 맵 (File Ownership Map — 병렬 충돌 방지)
+
+> 같은 Wave의 병렬 워커들은 서로 겹치지 않는 소유권 영역만 편집합니다.
+> `shared` / `contracts` 영역 변경은 반드시 선행 단독 Wave(Wave 0)에서 먼저 머지합니다.
+
+| 영역 ID | 디렉토리 / 파일 글롭 | 소유 역할 | Wave 병렬 가능 여부 |
+| :--- | :--- | :--- | :---: |
+| `shared` | `{{SHARED_GLOB}}` | 공용 타입·스키마·계약 | ❌ 단독 선행 Wave |
+| `area-a` | `{{AREA_A_GLOB}}` | {{AREA_A_DESC}} | ✅ 병렬 가능 |
+| `area-b` | `{{AREA_B_GLOB}}` | {{AREA_B_DESC}} | ✅ 병렬 가능 |
+| `area-c` | `{{AREA_C_GLOB}}` | {{AREA_C_DESC}} | ✅ 병렬 가능 |
+| `ops` | `{{OPS_GLOB}}` | 인프라·보안·CI | ⚠️ 단독 또는 최종 Wave |
+
+---
+
+## 3. 핵심 데이터 구조 & 도메인 모델 (`foundational-thinking`)
+
+```text
+{{CORE_TYPES_AND_SCHEMAS}}
+```
+
+---
+
+## 4. 인터페이스 계약 (API / WebSocket / Queue / DB)
+
+### 4-1. API / 메시지 계약
+| 인터페이스 | 입력 (Request / Payload) | 출력 (Response / Event) | 에러 / 멱등성 규칙 |
+| :--- | :--- | :--- | :--- |
+| `{{ENDPOINT_1}}` | `{{REQ_1}}` | `{{RES_1}}` | `{{ERR_1}}` |
+
+### 4-2. DB 스키마 / 마이그레이션 규칙
+- {{DB_RULES}}
+
+---
+
+## 5. 상태 전이 & 동시성 불변식 (해당 시 `/statechart` · 정형 검증 대상)
+
+- **불변식 1**: {{INVARIANT_1}}
+- **불변식 2**: {{INVARIANT_2}}
+
+---
+
+## 6. 설계 반론(`/arena` · `/blast-radius`) 검토 기록
+
+| 검토 항목 | 발견된 리스크 | 채택된 대응 |
+| :--- | :--- | :--- |
+| {{RISK_1}} | {{IMPACT_1}} | {{MITIGATION_1}} |

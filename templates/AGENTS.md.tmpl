@@ -1,0 +1,53 @@
+# AGENTS.md — {{PROJECT_NAME}} 에이전트 운영 헌법
+
+> 이 프로젝트는 **Orca × pstack 멀티모델 오케스트레이션 하네스**로 운영됩니다.
+> 모든 에이전트(기획 · 코디네이터 · 구현 워커 · 검증 워커)는 작업 시작 전 이 파일과 `docs/HARNESS.md`를 읽어야 합니다.
+
+---
+
+## 1. 진실의 원천 (Source of Truth)
+
+| 문서 | 역할 | 수정 권한 |
+| :--- | :--- | :--- |
+| `docs/PRD.md` | 기능 명세, 마일스톤, 수락 기준(AC) | 사용자 + 기획 AI (워커 임의 수정 금지) |
+| `docs/ARCH.md` | 모듈 경계, **파일 소유권 맵**, API/DB/타입 계약 | 사용자 승인 후 아키텍트/코디네이터만 수정 |
+| `docs/HARNESS.md` | 완료 기준(DoD), 검증 명령, 루프/실패 상수 | 코디네이터 (마일스톤 후 `/correct`·`/no-prose`로 진화) |
+| `docs/RUN_STATE.md` | 현재 Wave/Task/실패 이력 상태판 | 코디네이터 |
+
+---
+
+## 2. 프로젝트 모듈 경계 (병렬 소유권 기준)
+
+> `{{MODULE_BOUNDARIES}}` — 부트스트랩 시 실제 디렉토리/앱 경계로 채웁니다.
+
+| 모듈 / 영역 | 경로 | 담당 성격 | 전용 검증 명령 |
+| :--- | :--- | :--- | :--- |
+| `{{MODULE_1}}` | `{{PATH_1}}` | `{{ROLE_1}}` | `{{TEST_CMD_1}}` |
+| `{{MODULE_2}}` | `{{PATH_2}}` | `{{ROLE_2}}` | `{{TEST_CMD_2}}` |
+| `shared / contracts` | `{{SHARED_PATH}}` | 공용 계약 (단독 Wave에서만 수정) | `{{SHARED_TEST_CMD}}` |
+
+---
+
+## 3. 절대 규칙 (Non-Negotiables)
+
+1. **단일 검증 게이트 필수 (`prove-it-works`)**:
+   - 모든 구현 워커는 `worker_done` 제출 전 `{{VERIFY_CMD}}`를 직접 실행하고, 실행 명령 + 종료 코드 + 핵심 출력을 증거로 첨부합니다.
+2. **파일 소유권 엄수**:
+   - 킥오프에 허용된 경로 밖의 파일은 수정하지 않습니다. 공용 계약(`docs/ARCH.md`) 변경이 필요하면 임의 수정 대신 즉시 `orca orchestration ask`로 코디네이터에게 보고합니다.
+3. **Orca × pstack 이중 오케스트레이션 금지**:
+   - Orca 워커 내부에서 `pstack`의 `/swarm`, `autopilot-full`, `autopilot-stack`, `autonomous-run`, `worktree-cleanup`을 실행하지 않습니다.
+   - 워커는 킥오프가 지정한 **단일 플레이북 + `/tdd` + `verify-*` + `/no-comments` + `/unslop`**만 수행합니다.
+4. **질문(`ask`) 경계**:
+   - 되돌릴 수 있는 구현 디테일은 `docs/` 기준으로 스스로 결정하고 보고에 근거를 남깁니다.
+   - `ARCH.md` 계약 변경, 범위 충돌, 되돌릴 수 없는 위험 작업(배포·데이터 삭제·강제 푸시·외부 전송)만 `orca orchestration ask`로 보고합니다.
+5. **보안·시크릿 금지**:
+   - 실제 토큰, 비밀번호, `.env`, 개인 키, 운영 DB 덤프는 절대 커밋하거나 로그에 출력하지 않습니다.
+6. **교차 벤더 검증 준수**:
+   - 구현한 벤더와 다른 벤더의 최상위 모델이 `/interrogate`로 검증하며, 실행·계약으로 증명된 결함만 FAIL로 처리합니다.
+
+---
+
+## 4. 수정 금지 / 주의 영역 (Protected Paths)
+
+- `{{PROTECTED_PATHS}}` (예: `.env*`, 운영 배포 스크립트, 마이그레이션 적용 완료 파일, `docs/ARCH.md`)
+- 위 영역 변경은 명시적 태스크 스펙과 사용자/코디네이터 승인 없이 금지합니다.

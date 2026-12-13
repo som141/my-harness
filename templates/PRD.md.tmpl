@@ -1,0 +1,53 @@
+# PRD — {{PROJECT_NAME}}
+
+> **상태**: DRAFT | FROZEN (v{{VERSION}})
+> **작성자**: 사용자 + 기획 AI (Gemini Pro/Neon High)
+> **최종 갱신**: {{DATE}}
+
+---
+
+## 1. 목표 (Goal & Problem)
+
+- **해결하려는 문제**: {{PROBLEM_STATEMENT}}
+- **핵심 사용자**: {{TARGET_USERS}}
+- **비목표 (Non-Goals — 이번에 안 하는 것)**:
+  - {{NON_GOAL_1}}
+  - {{NON_GOAL_2}}
+
+---
+
+## 2. 마일스톤 & 수락 기준 (Acceptance Criteria)
+
+> 모든 수락 기준(AC)은 검증 AI가 **실행·테스트·관측으로 PASS/FAIL을 판정할 수 있게** 작성합니다.
+
+### Milestone 1: {{M1_NAME}}
+
+| AC ID | 사용자 시나리오 / 기능 요구 | 검증 방법 (자동 테스트 / E2E) | 우선순위 |
+| :--- | :--- | :--- | :---: |
+| `AC-1.1` | {{SCENARIO_1_1}} | {{VERIFY_1_1}} | P0 |
+| `AC-1.2` | {{SCENARIO_1_2}} | {{VERIFY_1_2}} | P0 |
+| `AC-1.3` | {{SCENARIO_1_3}} | {{VERIFY_1_3}} | P1 |
+
+### Milestone 2: {{M2_NAME}} (예정)
+
+| AC ID | 사용자 시나리오 / 기능 요구 | 검증 방법 | 우선순위 |
+| :--- | :--- | :--- | :---: |
+| `AC-2.1` | {{SCENARIO_2_1}} | {{VERIFY_2_1}} | P1 |
+
+---
+
+## 3. 비기능 요구사항 (NFR)
+
+- **동시성 / 정합성**: {{CONCURRENCY_NFR}}
+- **보안 / 인증 경계**: {{SECURITY_NFR}}
+- **성능 / 지연 목표**: {{PERF_NFR}}
+- **관측성 / 에러 처리**: {{OBSERVABILITY_NFR}}
+
+---
+
+## 4. 미결 결정사항 (Open Decisions)
+
+> `FROZEN` 전환 전 아래 항목이 모두 확정되어야 합니다.
+
+- [ ] {{OPEN_DECISION_1}}
+- [ ] {{OPEN_DECISION_2}}

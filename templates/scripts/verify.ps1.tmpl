@@ -1,0 +1,89 @@
+<#
+.SYNOPSIS
+    {{PROJECT_NAME}} 단일 통합 검증 게이트 (Windows PowerShell 5.1+ 호환)
+.DESCRIPTION
+    모든 구현 워커와 교차 검증 워커가 동일한 기준으로 실행하는 단일 검증 진입점입니다.
+    부트스트랩(Task 0) 시 각 Step의 Command 블록을 대상 프로젝트의 실제 명령어로 교체하세요.
+.EXAMPLE
+    .\scripts\verify.ps1 -Mode fast
+    .\scripts\verify.ps1 -Mode full
+    .\scripts\verify.ps1 -Scope unit
+#>
+param(
+    [ValidateSet("fast", "full")]
+    [string]$Mode = "fast",
+
+    [string]$Scope = "all"
+)
+
+$ErrorActionPreference = "Stop"
+$RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
+$LogDir = Join-Path $RepoRoot ".harness\logs"
+if (-not (Test-Path $LogDir)) {
+    New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
+}
+$Timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$LogFile = Join-Path $LogDir "verify-$Mode-$Scope-$Timestamp.log"
+
+# ------------------------------------------------------------------
+# Task 0 부트스트랩 시 프로젝트 실제 명령어로 치환하세요.
+# Enabled = $true 로 바꾸고 Command를 채웁니다.
+# ------------------------------------------------------------------
+$Steps = @(
+    @{ Name = "lint";        Modes = @("fast", "full"); Enabled = $false; Command = "{{LINT_CMD}}" },
+    @{ Name = "typecheck";   Modes = @("fast", "full"); Enabled = $false; Command = "{{TYPECHECK_CMD}}" },
+    @{ Name = "unit";        Modes = @("fast", "full"); Enabled = $false; Command = "{{UNIT_TEST_CMD}}" },
+    @{ Name = "integration"; Modes = @("full");         Enabled = $false; Command = "{{INTEGRATION_TEST_CMD}}" },
+    @{ Name = "security";    Modes = @("fast", "full"); Enabled = $false; Command = "{{SECURITY_DOC_CMD}}" }
+)
+
+$Selected = $Steps | Where-Object {
+    ($_.Modes -contains $Mode) -and ($Scope -eq "all" -or $_.Name -eq $Scope)
+}
+
+$EnabledSteps = @($Selected | Where-Object { $_.Enabled })
+if ($EnabledSteps.Count -eq 0) {
+    Write-Error "활성화된 검증 단계가 없습니다. Task 0에서 scripts/verify.ps1의 Steps를 프로젝트 실제 명령어로 설정하세요."
+    exit 2
+}
+
+$Failed = @()
+Push-Location $RepoRoot
+try {
+    "=== VERIFY START: Mode=$Mode Scope=$Scope Time=$Timestamp ===" | Tee-Object -FilePath $LogFile
+    foreach ($step in $EnabledSteps) {
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        Write-Output "`n--- [STEP: $($step.Name)] $($step.Command) ---" | Tee-Object -FilePath $LogFile -Append
+
+        $global:LASTEXITCODE = 0
+        try {
+            Invoke-Expression $step.Command 2>&1 | Tee-Object -FilePath $LogFile -Append
+            $code = if ($null -ne $LASTEXITCODE) { $LASTEXITCODE } else { 0 }
+        } catch {
+            $_ | Out-String | Tee-Object -FilePath $LogFile -Append
+            $code = 1
+        }
+        $sw.Stop()
+
+        if ($code -ne 0) {
+            $Failed += "$($step.Name) (exit=$code, $([math]::Round($sw.Elapsed.TotalSeconds, 1))s)"
+            Write-Output "[FAIL] $($step.Name) exit=$code" | Tee-Object -FilePath $LogFile -Append
+            break
+        } else {
+            Write-Output "[PASS] $($step.Name) ($([math]::Round($sw.Elapsed.TotalSeconds, 1))s)" | Tee-Object -FilePath $LogFile -Append
+        }
+    }
+} finally {
+    Pop-Location
+}
+
+Write-Output "`n=== VERIFY SUMMARY ===" | Tee-Object -FilePath $LogFile -Append
+Write-Output "Log: $LogFile" | Tee-Object -FilePath $LogFile -Append
+
+if ($Failed.Count -gt 0) {
+    Write-Output "VERDICT: FAIL ($($Failed -join ', '))" | Tee-Object -FilePath $LogFile -Append
+    exit 1
+}
+
+Write-Output "VERDICT: PASS ($($EnabledSteps.Count) steps)" | Tee-Object -FilePath $LogFile -Append
+exit 0
